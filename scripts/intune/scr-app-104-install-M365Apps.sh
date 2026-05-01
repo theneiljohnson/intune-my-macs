@@ -19,12 +19,10 @@
 
 # User Defined variables
 weburl="https://go.microsoft.com/fwlink/?linkid=525133"                                 # What is the URL of the installer where it will be downloaded?
-appname="Microsoft 365 Apps for Mac"                                                    # The name of our App deployment script (also used for Octory monitor)
+appname="Microsoft 365 Apps for Mac"                                                    # The name of our App deployment script
 logandmetadir="/Library/Logs/Microsoft/IntuneScripts/$appname"                          # The location of our logs and last updated data
 terminateprocess="true"                                                                 # Do we want to terminate the running process? If false we'll wait until its not running
 autoUpdate="true"                                                                       # Application updates itself, if already installed we should exit
-waitForSplashScreen=true                                                                # Should we hold the script until an onboard splashscreen is running?   
-SplashScreenProcess="Dialog"                                                            # If we do wait for a splash screen, what's the process name? Octory | Dialog
 
 # Generated variables
 tempdir=$(mktemp -d)
@@ -214,8 +212,6 @@ function downloadApp () {
     # If local copy is defined, let's try and download it...
     if [ "$localcopy" ]; then
 
-        #updateSplashScreen installing           # Octory
-        updateSplashScreen wait Downloading     # Swift Dialog
         # Check to see if we can access our local copy of Office
         echo "$(date -u "+%Y-%m-%d %H:%M:%S UTC") | Downloading [$localcopy] to [$tempfile]"
         rm -rf "$tempfile" > /dev/null 2>&1
@@ -231,7 +227,6 @@ function downloadApp () {
     # If we failed to download the local copy, or it wasn't defined then try to download from CDN
     if [[ "$downloadcomplete" != "true" ]]; then
 
-        updateSplashScreen wait Downloading     # Swift Dialog
         rm -rf "$tempfile" > /dev/null 2>&1
         echo "$(date -u "+%Y-%m-%d %H:%M:%S UTC") | Downloading [$weburl] to [$tempfile]"
         curl -f -s --connect-timeout 60 --retry 10 --retry-delay 30 -L -o "$tempdir/$tempfile" "$weburl"
@@ -240,7 +235,6 @@ function downloadApp () {
         else
 
             echo "$(date -u "+%Y-%m-%d %H:%M:%S UTC") | Failure to download $weburl to $tempdir/$tempfile"
-            updateSplashScreen fail Download failed     # Swift Dialog
             exit 1
 
         fi
@@ -293,7 +287,6 @@ function updateCheck() {
         # App is installed, if it's updates are handled by MAU we should quietly exit
         if [[ $autoUpdate == "true" ]]; then
             echo "$(date -u "+%Y-%m-%d %H:%M:%S UTC") | [$appname] is already installed and handles updates itself, exiting"
-            updateSplashScreen success Installed         # Swift Dialog
             exit 0;
         fi
 
@@ -309,7 +302,6 @@ function updateCheck() {
                     update="update"
                 else
                     echo "$(date -u "+%Y-%m-%d %H:%M:%S UTC") | No update between previous [$previouslastmodifieddate] and current [$lastmodified]"
-                    updateSplashScreen success Installed         # Swift Dialog
                     echo "$(date -u "+%Y-%m-%d %H:%M:%S UTC") | Exiting, nothing to do"
                     exit 0
                 fi
@@ -352,7 +344,6 @@ function installPKG () {
 
 
     echo "$(date -u "+%Y-%m-%d %H:%M:%S UTC") | Installing [$appname]"
-    updateSplashScreen wait Installing     # Swift Dialog
 
     installer -pkg "$tempdir/$tempfile" -target /Applications
 
@@ -368,10 +359,8 @@ function installPKG () {
         echo "$(date -u "+%Y-%m-%d %H:%M:%S UTC") | Writing last modifieddate $lastmodified to $metafile"
         echo "$lastmodified" > "$metafile"
 
-        # Update Swift Dialog
         echo "$(date -u "+%Y-%m-%d %H:%M:%S UTC") | Application [$appname] succesfully installed"
         fetchLastModifiedDate update
-        updateSplashScreen success Installed    # Swift Dialog
 
         exit 0
 
@@ -379,46 +368,7 @@ function installPKG () {
 
         echo "$(date -u "+%Y-%m-%d %H:%M:%S UTC") | Failed to install $appname"
         rm -rf "$tempdir"
-        #updateSplashScreen failed           # Octory
-        updateSplashScreen fail Failed     # Swift Dialog
         exit 1
-    fi
-
-}
-
-function updateSplashScreen () {
-
-    #################################################################################################################
-    #################################################################################################################
-    ##
-    ##  This function is designed to update the Splash Screen status (if required)
-    ##
-    ##
-    ##  Parameters (updateSplashScreen parameter1 parameter2
-    ## 
-    ##  Octory
-    ##
-    ##      Param 1 = State
-    ##
-    ##  Swift Dialog
-    ##
-    ##      Param 1 = Status
-    ##      Param 2 = Status Text
-    ##
-    ###############################################################
-    ###############################################################
-
-
-    # Is Swift Dialog present
-    if [[ -a "/Library/Application Support/Dialog/Dialog.app/Contents/MacOS/Dialog" ]]; then
-
-
-        echo "$(date -u "+%Y-%m-%d %H:%M:%S UTC") | Updating Swift Dialog monitor for [$appname] to [$1]"
-        echo listitem: title: $appname, status: $1, statustext: $2 >> /var/tmp/dialog.log 
-
-        # Supported status: wait, success, fail, error, pending or progress:xx
-
-
     fi
 
 }

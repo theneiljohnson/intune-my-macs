@@ -107,17 +107,6 @@ install_dockutil_if_missing() {
   fi
 }
 
-# Convienience function to handle swiftDialog status updates
-# usage: updateSplashScreen "status" "message"
-function update_swift_dialog () {
-    if [[ -e "/Library/Application Support/Dialog/Dialog.app/Contents/MacOS/Dialog" ]]; then
-        # Supported status: wait, success, fail, error, pending or progress:xx
-        echo "$(date -u "+%Y-%m-%d %H:%M:%S UTC") |     Updating Swift Dialog monitor for Dock to [$1]"
-        echo listitem: title: Dock, status: $1, statustext: $2 >> /var/tmp/dialog.log 
-    fi
-
-}
-
 # Convenience function to run a command as the current user
 # usage: run_as_user command arguments...
 run_as_user() {  
@@ -130,9 +119,6 @@ run_as_user() {
 }
 
 configure_dock_with_dockutil () {
-
-    # Update Swift Dialog
-    update_swift_dialog wait "Configuring dock..."
 
     dockutil="/usr/local/bin/dockutil"
 
@@ -155,13 +141,9 @@ configure_dock_with_dockutil () {
     killall -KILL Dock
     
     touch "/Users/$currentUser/Library/Preferences/.dockconfigured"
-    update_swift_dialog success "Configured dock..."
 }
 
 configure_dock_via_plist () {
-
-  # Update Swift Dialog
-  update_swift_dialog wait "Configuring dock..."
 
   # Clearing Dock
   echo "$(date -u "+%Y-%m-%d %H:%M:%S UTC") |  Removing Dock Persistent Apps"
@@ -174,7 +156,6 @@ configure_dock_via_plist () {
     if [[ -a "$i" ]] ; then
       echo "$(date -u "+%Y-%m-%d %H:%M:%S UTC") |  Adding [$i] to Dock"
       run_as_user defaults write com.apple.dock persistent-apps -array-add "<dict><key>tile-data</key><dict><key>file-data</key><dict><key>_CFURLString</key><string>$i</string><key>_CFURLStringType</key><integer>0</integer></dict></dict></dict>"
-      update_swift_dialog wait "Adding $i to Dock"
     fi
   done
 
@@ -201,14 +182,12 @@ configure_dock_via_plist () {
   killall -KILL Dock
 
   touch "/Users/$currentUser/Library/Preferences/.dockconfigured"
-  update_swift_dialog success "Configured dock..."
 
 }
 
 wait_for_apps_installation() {
     local timeout=$1
     local start_time=$(date +%s)
-    update_swift_dialog wait "Waiting for apps..."
     while true; do
         all_installed=true
 

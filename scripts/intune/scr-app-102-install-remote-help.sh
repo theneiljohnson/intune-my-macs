@@ -14,7 +14,6 @@
 ## - If Remote Help is already installed and autoUpdate=true, exits without changes.
 ## - Otherwise performs an update check via HTTP Last-Modified and a local meta file, then installs/updates.
 ## - Optionally terminates running Remote Help process before install when configured.
-## - Updates Octory status when Octory is installed and running.
 ## - Detailed logging written to /Library/Logs/Microsoft/IntuneScripts/installRemoteHelp/Remote Help.log
 ##
 ## Inputs (variables)
@@ -52,7 +51,7 @@
 # User Defined variables
 mauurl="https://go.microsoft.com/fwlink/?linkid=830196"                         # URL to fetch latest MAU
 weburl="https://aka.ms/downloadremotehelpmacos"                                 # What is the Azure Blob Storage URL?
-appname="Remote Help"                                                           # The name of our App deployment script (also used for Octory monitor)
+appname="Remote Help"                                                           # The name of our App deployment script
 app="Remote Help.app"                                                           # The actual name of our App once installed
 logandmetadir="/Library/Logs/Microsoft/IntuneScripts/installRemoteHelp"         # The location of our logs and last updated data
 processpath="/Applications/Remote Help.app/Contents/MacOS/Remote Help"          # The process name of the App we are installing
@@ -198,7 +197,6 @@ downloadApp () {
         echo "$(date -u "+%Y-%m-%d %H:%M:%S UTC") | Detected install type as [$packageType]"
     else
         echo "$(date -u "+%Y-%m-%d %H:%M:%S UTC") | Failure to download [$weburl]"
-        updateOctory failed
         exit 1
     fi
 }
@@ -238,7 +236,6 @@ updateCheck() {
 installPKG () {
     waitForProcess "$processpath" "300" "$terminateprocess"
     echo "$(date -u "+%Y-%m-%d %H:%M:%S UTC") | Installing $appname"
-    updateOctory installing
 
     if [[ -d "/Applications/$app" ]]; then
         rm -rf "/Applications/$app"
@@ -251,25 +248,11 @@ installPKG () {
         rm -rf "$tempdir"
         echo "$(date -u "+%Y-%m-%d %H:%M:%S UTC") | Application [$appname] succesfully installed"
         fetchLastModifiedDate update
-        updateOctory installed
         exit 0
     else
         echo "$(date -u "+%Y-%m-%d %H:%M:%S UTC") | Failed to install $appname"
         rm -rf "$tempdir"
-        updateOctory failed
         exit 1
-    fi
-}
-
-updateOctory () {
-    #################################################################################################################
-    #################################################################################################################
-    ##  Update Octory status (if required)
-    if [[ -a "/Library/Application Support/Octory" ]]; then
-        if [[ $(ps aux | grep -i "Octory" | grep -v grep) ]]; then
-            echo "$(date -u "+%Y-%m-%d %H:%M:%S UTC") | Updating Octory monitor for [$appname] to [$1]"
-            /usr/local/bin/octo-notifier monitor "$appname" --state $1 >/dev/null
-        fi
     fi
 }
 

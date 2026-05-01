@@ -1,0 +1,16 @@
+<MacIntuneManifest>
+  <ReferenceId>SCR-UTL-101</ReferenceId>
+  <Version>1.0</Version>
+  <Type>Script</Type>
+  <Name>SCR-UTL-101 - Sidecar to Dialog</Name>
+  <Description>Tails the Intune Sidecar (IntuneMDMDaemon) log files and converts app- and script-policy events into swiftDialog list-item commands written to /Library/Logs/Microsoft/Intune/Dialog.log. Installs itself as a LaunchDaemon that self-uninstalls after MAX_LAUNCHES boots. MONITOR_SCOPE controls whether app events, script events, or both are emitted. Embedded base64 PNG icons (pkg/script) are decoded on first run and used for list-item icons. Pair with SCR-UTL-100 to deliver a real-time onboarding splash with no hard-coded item list.</Description>
+  <Platform>macOS</Platform>
+  <Category>Config</Category>
+  <SourceFile>scripts/intune/scr-utl-101-sidecar-to-dialog.zsh</SourceFile>
+  <Script>
+    <RunAsAccount>system</RunAsAccount>
+    <BlockExecutionNotifications>true</BlockExecutionNotifications>
+    <ExecutionFrequency>PT0S</ExecutionFrequency>
+    <RetryCount>3</RetryCount>
+  </Script>
+</MacIntuneManifest>

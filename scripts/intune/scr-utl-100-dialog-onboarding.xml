@@ -1,9 +1,9 @@
 <MacIntuneManifest>
   <ReferenceId>SCR-UTL-100</ReferenceId>
-  <Version>2.1</Version>
+  <Version>3.0</Version>
   <Type>Script</Type>
   <Name>SCR-UTL-100 - Swift Dialog Onboarding</Name>
-  <Description>Displays an interactive Swift Dialog onboarding splash screen that monitors for application installations in real-time. Waits for desktop and Swift Dialog binary availability, then detects Company Portal, Microsoft 365, Microsoft Edge, Microsoft 365 Copilot, and Windows App via app bundle presence or package receipt. Does NOT install apps - only monitors and displays progress as apps are installed by other deployment mechanisms (e.g., Intune). Includes configurable timeouts for desktop wait (15 min), Dialog binary wait (20 min), and app monitoring (60 min).</Description>
+  <Description>Launches Swift Dialog as a passive UI shell during macOS onboarding. The dialog opens with no pre-configured list items — all application and script entries, status updates and progress are produced at runtime by the SCR-UTL-101 sidecar daemon, which tails the IntuneMDMDaemon logs and writes swiftDialog commands into the shared command file at /Library/Logs/Microsoft/Intune/Dialog.log. This script does NOT install apps, hard-code any specific app list, or perform any monitoring of its own. Responsibilities: wait for the desktop and the Swift Dialog binary, render the Microsoft branding splash, open Swift Dialog pointed at the shared command file, then wait for the user to dismiss it and write the onboardingComplete flag. Configurable timeouts: desktop wait (15 min), Dialog binary wait (20 min).</Description>
   <Platform>macOS</Platform>
   <Category>Config</Category>
   <SourceFile>scripts/intune/scr-utl-100-dialog-onboarding.sh</SourceFile>
@@ -14,3 +14,4 @@
     <RetryCount>3</RetryCount>
   </Script>
 </MacIntuneManifest>
+
